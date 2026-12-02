@@ -293,11 +293,15 @@ function wormBoxesSpawn(w)
 	w.boxT, w.boxFull, w.boxLossT = now(), nil, nil
 	for i = 1, HIT_BOXES do
 		local s = i == 1 and 8 or 6
-		local xml = string.format("<body tags='abyssipedehit'><voxbox tags='invisible' material='plaster' pos='%.2f %.2f %.2f' size='%d %d %d' color='0 0 0'/></body>",
+		local xml = string.format("<body tags='abyssipedehit' dynamic='false'><voxbox tags='invisible' material='plaster' pos='%.2f %.2f %.2f' size='%d %d %d' color='0 0 0'/></body>",
 			-s * 0.05, -s * 0.05, -s * 0.05, s, s, s)
-		local ents = Spawn(xml, Transform(Vec(0, -500, 0)))
+		-- static (dynamic='false', allowStatic, SetBodyDynamic): spawned dynamic, gravity built their velocity while the
+		-- script moved them each tick, and the engine's guns (fired after physics) found them metres below the worm -
+		-- bullets passed through it after a few seconds (the Dreadweaver session's find, its 1.1.2, 2026-12-02)
+		local ents = Spawn(xml, Transform(Vec(0, -500, 0)), true)
 		for _, e in ipairs(ents or {}) do
 			if GetEntityType(e) == "body" then
+				SetBodyDynamic(e, false)
 				for _, sh in ipairs(GetBodyShapes(e)) do
 					SetShapeCollisionFilter(sh, WORM_LAYER, 0)
 					wormHitShapes[sh] = {w = w, head = i == 1}
